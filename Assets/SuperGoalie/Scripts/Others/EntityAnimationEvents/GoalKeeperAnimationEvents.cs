@@ -21,12 +21,18 @@ namespace Assets.SuperGoalie.Scripts.Others.EntitiesAnimationEvents
 
         public void OnAnimatorIK(int layerIndex)
         {
-            Owner.FSM.OnAnimatorIK(layerIndex);
+            if (Owner != null && Owner.FSM != null)
+            {
+                Owner.FSM.OnAnimatorIK(layerIndex);
+            }
         }
 
         private void OnAnimatorMove()
         {
-            Owner.FSM.OnAnimatorMove();
+            if (Owner != null && Owner.FSM != null)
+            {
+                Owner.FSM.OnAnimatorMove();
+            }
         }
     }
 }

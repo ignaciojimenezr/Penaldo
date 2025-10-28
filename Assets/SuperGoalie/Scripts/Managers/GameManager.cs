@@ -28,6 +28,11 @@ namespace Assets.SuperGoalie.Scripts.Managers
         [SerializeField]
         Text _scoreText;
 
+        [Header("Goal Grid System")]
+        public GoalGridManager goalGridManager;
+        public BallTargeting ballTargeting;
+        public GoalkeeperMovement goalkeeperMovement;
+
         bool _run = true;
         int _score;
         Vector3 _ballInitPos;
@@ -42,22 +47,44 @@ namespace Assets.SuperGoalie.Scripts.Managers
         public override void Awake()
         {
             // register the game manager to some events
-            _ball.OnBallLaunched += SoundManager.Instance.PlayBallKickedSound;
-            _goalKeeper.OnPunchBall += SoundManager.Instance.PlayBallKickedSound;
-            _goal.GoalTrigger.OnCollidedWithBall += SoundManager.Instance.PlayGoalScoredSound;
-
-            //register entities to entitiy delegates
-            _ball.OnBallLaunched += _goalKeeper.Instance_OnBallLaunched;
-
-            //register entities to entitiy delegates
-            _goal.GoalTrigger.OnCollidedWithBall += Instance_OnBallCollidedWithGoal;
+            if (_ball != null)
+            {
+                if (SoundManager.Instance != null)
+                {
+                    _ball.OnBallLaunched += SoundManager.Instance.PlayBallKickedSound;
+                }
+                if (_goalKeeper != null)
+                {
+                    _ball.OnBallLaunched += _goalKeeper.Instance_OnBallLaunched;
+                }
+            }
+            
+            if (_goalKeeper != null && SoundManager.Instance != null)
+            {
+                _goalKeeper.OnPunchBall += SoundManager.Instance.PlayBallKickedSound;
+            }
+            
+            if (_goal != null && _goal.GoalTrigger != null)
+            {
+                if (SoundManager.Instance != null)
+                {
+                    _goal.GoalTrigger.OnCollidedWithBall += SoundManager.Instance.PlayGoalScoredSound;
+                }
+                _goal.GoalTrigger.OnCollidedWithBall += Instance_OnBallCollidedWithGoal;
+            }
 
             //register entities to local delegates
-            OnBallLaunch += _ball.Instance_OnBallLaunch;
+            if (_ball != null)
+            {
+                OnBallLaunch += _ball.Instance_OnBallLaunch;
+            }
 
             //cache the initial data
-            _ballInitPos = _ball.Position;
-            _ballInitRot = _ball.Rotation;
+            if (_ball != null)
+            {
+                _ballInitPos = _ball.Position;
+                _ballInitRot = _ball.Rotation;
+            }
 
             // get the transform of the main camera
             if (Camera.main != null)
@@ -65,6 +92,19 @@ namespace Assets.SuperGoalie.Scripts.Managers
             else
                 Debug.LogWarning("Warning: no main camera found. Third person character needs a Camera tagged \"MainCamera\", for camera-relative controls.");
             // we use self-relative controls in this case, which probably isn't what the user wants, but hey, we warned them!
+        }
+
+        public void StartGoalGridGame()
+        {
+            if (goalGridManager != null)
+            {
+                Debug.Log("GameManager calling StartNewRound!");
+                goalGridManager.StartNewRound();
+            }
+            else
+            {
+                Debug.LogError("GoalGridManager is NULL in GameManager!");
+            }
         }
 
         private void Instance_OnBallCollidedWithGoal()
@@ -81,7 +121,7 @@ namespace Assets.SuperGoalie.Scripts.Managers
             #region TriggerShooting
 
             //get the mouse
-            if (Input.GetMouseButtonDown(0))
+            if (Input.GetMouseButtonDown(0) && Camera.main != null)
             {
                 //create a ray from mouse clicked position
                 Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -135,7 +175,10 @@ namespace Assets.SuperGoalie.Scripts.Managers
 
                     //kick the ball
                     Movement.y = 0.03f;
-                    _ball.Rigidbody.velocity = Movement * _ballDribbleForce;
+                    if (_ball != null && _ball.Rigidbody != null)
+                    {
+                        _ball.Rigidbody.velocity = Movement * _ballDribbleForce;
+                    }
                 }
             }
 
@@ -146,18 +189,30 @@ namespace Assets.SuperGoalie.Scripts.Managers
         {
             yield return new WaitForSeconds(5f);
 
-            _ball.gameObject.SetActive(false);
-            _ball.Stop();
-            _ball.Position = _ballInitPos;
-            _ball.Rotation = _ballInitRot;
+            if (_ball != null)
+            {
+                _ball.gameObject.SetActive(false);
+                _ball.Stop();
+                _ball.Position = _ballInitPos;
+                _ball.Rotation = _ballInitRot;
+            }
 
-            _goalKeeper.FSM.ChangeState<IdleMainState>();
+            if (_goalKeeper != null)
+            {
+                _goalKeeper.FSM.ChangeState<IdleMainState>();
+            }
 
             yield return new WaitForSeconds(1f);
 
             _run = true;
-            _ball.gameObject.SetActive(true);
-            _goal.GoalTrigger.gameObject.SetActive(true);
+            if (_ball != null)
+            {
+                _ball.gameObject.SetActive(true);
+            }
+            if (_goal != null && _goal.GoalTrigger != null)
+            {
+                _goal.GoalTrigger.gameObject.SetActive(true);
+            }
         }
     }
 }

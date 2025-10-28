@@ -119,11 +119,15 @@ namespace Assets.SuperGoalie.Scripts.Entities
 
         public bool IsShotOnTarget()
         {
+            if (_goal == null)
+                return false;
             return _goal.IsPositionWithinGoalMouthFrustrum(BallHitTarget);
         }
 
         public float DistanceOfBallToGoal()
         {
+            if (_ball == null || _goal == null)
+                return float.MaxValue; // Return max distance if references are null
             return Vector3.Distance(_ball.transform.position, _goal.transform.position);
         }
 

@@ -50,6 +50,8 @@ public class GoalGridManager : MonoBehaviour
     public GameObject goalkeeperGameObject;  // Changed to GameObject
     public TextMeshProUGUI scoreText;  // Drag the Score text UI element here from Canvas
     public GameObject youLostUI;  // Drag the "You Lost SIUUU" UI panel here from Canvas
+    public GameObject cr7Image;  // Drag the CR7 image GameObject here from Canvas (left)
+    public GameObject cr7Image2;  // Drag the CR7 image GameObject here from Canvas (right)
     
     private GoalkeeperMovement goalkeeperMovement;
 
@@ -325,6 +327,42 @@ public class GoalGridManager : MonoBehaviour
             else
             {
                 Debug.LogError("youLostUI is NULL - cannot show 'You Lost' screen!");
+            }
+            
+            // Show CR7 image (left)
+            if (cr7Image != null)
+            {
+                try
+                {
+                    cr7Image.SetActive(true);
+                    Debug.Log("*** CR7 IMAGE SHOWN ***");
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"Error showing CR7 image: {e.Message}");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("cr7Image is NULL - CR7 image not assigned!");
+            }
+            
+            // Show CR7 image (right)
+            if (cr7Image2 != null)
+            {
+                try
+                {
+                    cr7Image2.SetActive(true);
+                    Debug.Log("*** CR7 IMAGE2 SHOWN ***");
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"Error showing CR7 image2: {e.Message}");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("cr7Image2 is NULL - CR7 image2 not assigned!");
             }
             
             // Ensure we do not schedule any more rounds

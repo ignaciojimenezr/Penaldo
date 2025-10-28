@@ -24,7 +24,11 @@ namespace Assets.SuperGoalie.Scripts.Managers
 
         public void PlayGoalScoredSound()
         {
-            _goalAS.Play();
+            if (_goalAS.clip != null)
+            {
+                _goalAS.timeSamples = (int)(4f * _goalAS.clip.frequency); // Start at second 4
+                _goalAS.Play();
+            }
         }
     }
 }

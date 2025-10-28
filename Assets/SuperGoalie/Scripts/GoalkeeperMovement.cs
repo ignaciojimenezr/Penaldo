@@ -46,7 +46,7 @@ public class GoalkeeperMovement : MonoBehaviour
         
         // Ensure Z position is at goal line (55)
         originalPosition.z = 55f;
-        originalPosition.y = 0.5f; // Goalkeeper should be at ground level
+        originalPosition.y = 0f; // Goalkeeper should be at ground level (Y=0 is the ground)
         transform.position = originalPosition;
         
         Debug.Log($"Goalkeeper starting position: {originalPosition}");
@@ -64,6 +64,9 @@ public class GoalkeeperMovement : MonoBehaviour
             goalkeeperAnimator.speed = 1f;
             goalkeeperAnimator.ResetTrigger("Dive");
             goalkeeperAnimator.SetTrigger("Exit");
+            
+            // Force return to idle state
+            goalkeeperAnimator.Play("Idle");
         }
     }
 
@@ -149,7 +152,12 @@ public class GoalkeeperMovement : MonoBehaviour
 
     public void ResetToOriginalPosition()
     {
+        // Cancel any pending invoke calls (like ResetAnimatorSpeed)
+        CancelInvoke();
+        
+        Debug.Log($"BEFORE RESET: transform.position = {transform.position}");
         transform.position = originalPosition;
+        Debug.Log($"AFTER RESET: transform.position = {transform.position}, originalPosition = {originalPosition}");
         
         // Stop movement and return to idle
         if (rpgMovement != null)
@@ -163,6 +171,9 @@ public class GoalkeeperMovement : MonoBehaviour
             goalkeeperAnimator.ResetTrigger("Dive");
             goalkeeperAnimator.SetTrigger("Exit");
             goalkeeperAnimator.speed = 1f; // Reset speed
+            
+            // Force return to idle state immediately
+            goalkeeperAnimator.Play("Idle");
         }
         
         Debug.Log("Goalkeeper reset to original position");

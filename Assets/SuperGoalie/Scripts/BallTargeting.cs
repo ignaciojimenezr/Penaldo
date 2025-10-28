@@ -1,4 +1,5 @@
 using UnityEngine;
+using Assets.SuperGoalie.Scripts.Managers;
 
 public class BallTargeting : MonoBehaviour
 {
@@ -76,6 +77,12 @@ public class BallTargeting : MonoBehaviour
         startPosition = ballTransform.position;
         isMoving = true;
         startTime = Time.time;
+        
+        // Play ball kick sound
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayBallKickedSound();
+        }
         
         // Calculate journey time based on distance
         float distance = Vector3.Distance(startPosition, targetPosition);

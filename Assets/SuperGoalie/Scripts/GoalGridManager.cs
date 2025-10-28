@@ -272,6 +272,12 @@ public class GoalGridManager : MonoBehaviour
                 ballTargeting.ResetBall();
             }
             
+            // Reset goalkeeper immediately after save (don't wait for next round)
+            if (goalkeeperMovement != null)
+            {
+                goalkeeperMovement.ResetToOriginalPosition();
+            }
+            
             // Start next round
             Invoke(nameof(StartNewRound), 0.3f);
         }
@@ -306,8 +312,15 @@ public class GoalGridManager : MonoBehaviour
             // Show "You Lost SIUUU" UI
             if (youLostUI != null)
             {
-                youLostUI.SetActive(true);
-                Debug.Log("*** YOU LOST UI SHOWN ***");
+                try
+                {
+                    youLostUI.SetActive(true);
+                    Debug.Log("*** YOU LOST UI SHOWN ***");
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"Error showing You Lost UI: {e.Message}");
+                }
             }
             else
             {
@@ -334,6 +347,13 @@ public class GoalGridManager : MonoBehaviour
         
         // Mark goalkeeper as being at the correct position (they touched the ball)
         goalkeeperChoice = selectedTarget; // force save condition
+        
+        // Reset goalkeeper immediately to prevent floating
+        if (goalkeeperMovement != null)
+        {
+            goalkeeperMovement.ResetToOriginalPosition();
+        }
+        
         EndRound();
         
         // Don't let EndRound reset or continue - we already handled it

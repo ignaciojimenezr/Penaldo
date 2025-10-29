@@ -4,5 +4,11 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/IntroductionScene.unity
+    guid: 658b1fdc3e1494e2cb2f3c2b3b7aa34d
+  - enabled: 1
+    path: Assets/SuperGoalie/Scenes/Demo.unity
+    guid: 5466a1ca2c5edfa479472af4b232e22a
   m_configObjects: {}

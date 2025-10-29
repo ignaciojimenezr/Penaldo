@@ -8,12 +8,14 @@ public class BallTargeting : MonoBehaviour
     public float arcHeight = 0f;  // Set to 0 for straight shots (no curve)
     public Transform ballTransform; // Reference to the actual ball GameObject (will find if null)
     
+    // variables for the ball movement
     private Vector3 startPosition;
     private Vector3 targetPosition;
     private bool isMoving = false;
     private float journeyTime;
     private float startTime;
 
+    // variables for the ball reset
     private Vector3 ballStartPosition;
     private Rigidbody ballRigidbody;
     private bool savedByCollision = false;
@@ -27,15 +29,10 @@ public class BallTargeting : MonoBehaviour
         {
             ballRigidbody.useGravity = false;
             ballRigidbody.isKinematic = true;
-            Debug.Log("Ball gravity DISABLED for straight movement");
         }
         
         startPosition = ballTransform.position;
         ballStartPosition = ballTransform.position;
-        Debug.Log("=== BallTargeting STARTED ===");
-        Debug.Log($"Ball initial position: {ballStartPosition}");
-        Debug.Log($"Ball Rigidbody: {ballRigidbody != null}");
-        Debug.Log($"Ball transform: {ballTransform.name}");
     }
 
     // Ensure references to the actual Ball object are present
@@ -56,7 +53,6 @@ public class BallTargeting : MonoBehaviour
                 // Use self if no ball found
                 ballTransform = transform;
                 ballRigidbody = GetComponent<Rigidbody>();
-                Debug.Log("Using self as ball");
             }
         }
         else
@@ -67,10 +63,10 @@ public class BallTargeting : MonoBehaviour
 
     public void LaunchBall(Vector3 target)
     {
-        // Safety: ensure references are set in case this was called first-frame
+        // makes sure the ball is in the correct position and has the correct rigidbody
         EnsureBallTransform();
         
-        // Re-enable controller in case it was disabled after a save
+        // enables the ball targeting script
         enabled = true;
 
         targetPosition = target;
@@ -115,13 +111,9 @@ public class BallTargeting : MonoBehaviour
 
     private void OnBallReachedTarget()
     {
-        Debug.Log($"=== BALL REACHED TARGET at Time={Time.time} ===");
-        Debug.Log($"Target position: {targetPosition}");
-        Debug.Log($"savedByCollision flag: {savedByCollision}");
         
         if (savedByCollision)
         {
-            Debug.Log("✅ SAVE: Keeper touched ball!");
             savedByCollision = false;
             if (GoalGridManager.Instance != null)
             {
@@ -130,9 +122,8 @@ public class BallTargeting : MonoBehaviour
             }
         }
         
-        Debug.Log("❌ NO SAVE: Ball reached target. This is a GOAL!");
         
-        // Show UI immediately on goal - no delay
+        // Show UI on goal
         CheckResult();
     }
     
@@ -145,7 +136,6 @@ public class BallTargeting : MonoBehaviour
         }
         else
         {
-            Debug.LogError("GoalGridManager.Instance is NULL!");
         }
     }
 
@@ -156,9 +146,6 @@ public class BallTargeting : MonoBehaviour
 
     public void ResetBall()
     {
-        Debug.Log($"=== RESETTING BALL at Time={Time.time} ===");
-        Debug.Log($"From position: {ballTransform.position}");
-        Debug.Log($"To position: {ballStartPosition}");
         
         isMoving = false;
         ballTransform.position = ballStartPosition;
@@ -173,7 +160,7 @@ public class BallTargeting : MonoBehaviour
         
     }
 
-    // Hard stop any movement or scheduled callbacks
+    // stops the ball from moving
     public void Halt()
     {
         isMoving = false;
@@ -184,18 +171,19 @@ public class BallTargeting : MonoBehaviour
             ballRigidbody.angularVelocity = Vector3.zero;
         }
     }
-
+    // disables the ball targeting script
     public void DisableController()
     {
         Halt();
         enabled = false;
     }
 
+    // detects if the ball has collided with the goalkeeper
     private void OnTriggerEnter(Collider other)
     {
         if (!isMoving) return;
 
-        // Robust goalkeeper detection without requiring a specific tag to exist
+        // keeps track of the goalkeeper
         bool isGoalkeeper =
             other.GetComponentInParent<GoalkeeperMovement>() != null ||
             other.GetComponent<GoalkeeperMovement>() != null ||
@@ -203,28 +191,16 @@ public class BallTargeting : MonoBehaviour
 
         if (!isGoalkeeper) return;
 
-        Debug.Log($"*** COLLISION DETECTED with {other.gameObject.name} - setting savedByCollision to TRUE ***");
         
         savedByCollision = true;
         isMoving = false;
         Halt();
 
-        // End immediately as a SAVE and reset to penalty spot
+        // ends the round as a save and resets to penalty spot
         if (GoalGridManager.Instance != null)
         {
             GoalGridManager.Instance.RegisterSaveByCollision();
         }
     }
 
-    // Enable physics so the ball drops naturally (used when a goal is scored)
-    public void EnableGravityDrop()
-    {
-        if (ballRigidbody != null)
-        {
-            ballRigidbody.isKinematic = false;
-            ballRigidbody.useGravity = true;
-            ballRigidbody.velocity = Vector3.zero;
-            ballRigidbody.angularVelocity = Vector3.zero;
-        }
-    }
 }

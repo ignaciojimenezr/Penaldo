@@ -23,12 +23,6 @@ namespace Assets.SuperGoalie.Scripts.States.GoalKeeperStates.IgnoreShot.MainStat
             Machine.GetState<IdleMainState>().Exit();
         }
 
-        GoalKeeper Owner
-        {
-            get
-            {
-                return ((GoalKeeperFSM)SuperMachine).Owner;
-            }
-        }
+        
     }
 }

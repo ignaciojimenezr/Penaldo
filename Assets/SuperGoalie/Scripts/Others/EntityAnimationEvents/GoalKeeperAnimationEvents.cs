@@ -16,7 +16,7 @@ namespace Assets.SuperGoalie.Scripts.Others.EntitiesAnimationEvents
 
         public void GoToSleepState()
         {
-            throw new NotImplementedException();
+            // Intentionally left blank; reserved for future animation event
         }
 
         public void OnAnimatorIK(int layerIndex)

@@ -89,21 +89,16 @@ namespace Assets.SuperGoalie.Scripts.Managers
             // get the transform of the main camera
             if (Camera.main != null)
                 Cam = Camera.main.transform;
-            else
-                Debug.LogWarning("Warning: no main camera found. Third person character needs a Camera tagged \"MainCamera\", for camera-relative controls.");
-            // we use self-relative controls in this case, which probably isn't what the user wants, but hey, we warned them!
         }
 
         public void StartGoalGridGame()
         {
             if (goalGridManager != null)
             {
-                Debug.Log("GameManager calling StartNewRound!");
                 goalGridManager.StartNewRound();
             }
             else
             {
-                Debug.LogError("GoalGridManager is NULL in GameManager!");
             }
         }
 
